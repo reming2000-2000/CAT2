@@ -1,4 +1,4 @@
-"""CAT 2 integration checks in Chromium. Use the same static server as browser_test.py."""
+"""CAT２ integration checks in Chromium. Use the same static server as browser_test.py."""
 import os
 import re
 from pathlib import Path
@@ -37,9 +37,14 @@ with sync_playwright() as pw:
         field(key).fill(value)
         field(key).blur()
 
+    def check_mode(mode):
+        expect(field('work-modes')).to_have_attribute('data-mode', mode)
+        expect(field('work-mode-status')).to_have_text(MODES[mode])
+        expect(field('work-mode-status')).to_have_attribute('data-mode', mode)
+
     def select(mode):
         page.get_by_role('radio', name=MODES[mode], exact=True).check()
-        expect(field('work-modes')).to_have_attribute('data-mode', mode)
+        check_mode(mode)
 
     def simple():
         field('copy-simple').click()
@@ -72,7 +77,7 @@ with sync_playwright() as pw:
         assert before == snapshot()
         field('apply-import').click()
         assert not dialogs
-        expect(field('work-modes')).to_have_attribute('data-mode', mode)
+        check_mode(mode)
         assert field('grand-total').inner_text() in preview
         return preview
 
@@ -230,7 +235,7 @@ with sync_playwright() as pw:
     paste(single)
     expect(field('company-work-mode')).to_contain_text('平日（選択中）')
     field('company-apply').click()
-    expect(field('work-modes')).to_have_attribute('data-mode', 'weekday')
+    check_mode('weekday')
     expect(field('standard-labor')).to_have_text('250,000円')
     expect(field('booked-labor')).to_have_text('290,000円')
     select('mixed')
@@ -249,9 +254,9 @@ with sync_playwright() as pw:
     select('holiday')
     paste(split)
     expect(field('company-workers-help')).to_have_text('平日3人工・休日2人工')
-    expect(field('work-modes')).to_have_attribute('data-mode', 'holiday')
+    check_mode('holiday')
     field('company-apply').click()
-    expect(field('work-modes')).to_have_attribute('data-mode', 'mixed')
+    check_mode('mixed')
     expect(field('booked-labor')).to_have_text('270,000円')
     expect(field('standard-labor')).to_have_text('266,000円')
     expect(field('labor-cost')).to_have_text('180,000円')

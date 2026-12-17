@@ -26,13 +26,13 @@ with sync_playwright() as p:
   page.locator('#company-panel').evaluate('(el)=>el.open=true')
   if clipboard:
    page.evaluate('text=>navigator.clipboard.writeText(text)',text)
-   page.locator('#company-text').focus();page.keyboard.press('Control+V')
+   page.locator('#company-text').focus();page.keyboard.press('Control+A');page.keyboard.press('Control+V')
   else:fill('company-text',text)
   expect(page.locator('#company-review')).to_be_visible()
  def target(id,value):page.locator('[data-company-target="source_'+str(id)+'"]').select_option(value)
  def apply():
   expect(page.locator('#company-apply')).to_be_enabled();page.locator('#company-apply').click()
-  expect(page.locator('#company-notice')).to_contain_text('CATに反映しました')
+  expect(page.locator('#company-notice')).to_contain_text('CAT２に反映しました')
  def amount(key,value):
   expect(page.locator(f'#company-balance [data-amount="{key}"] dd')).to_have_text(value)
  def show_comparison():
@@ -206,7 +206,10 @@ with sync_playwright() as p:
  fill('company-text','不完全');expect(page.locator('#company-review')).to_be_hidden()
  expect(page.locator('#company-error')).to_contain_text('列を判定できません')
  large=header+'\n'+'\n'.join(f'{i}\tFREE部品\t架空部品\t100\t20\t' for i in range(1,1501))
- paste(large);assert page.locator('.company-row').count()==0
+ # Replace the invalid text via the same bulk paste used for a real estimate.
+ paste(large,clipboard=True)
+ assert page.locator('#company-text').input_value()==large
+ assert page.locator('.company-row').count()==0
  expect(page.locator('#company-aggregates [data-amount="parts"] dd')).to_have_text('150,000円')
  fill('company-text',SAMPLE)
  page.locator('#reset').click();expect(page.locator('#company-text')).to_have_value('')

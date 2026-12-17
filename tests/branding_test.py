@@ -1,4 +1,4 @@
-"""CAT identity, footer version, manifest/icons, and project-path compatibility."""
+"""CAT２ identity, footer version, manifest/icons, and project-path compatibility."""
 from pathlib import Path
 import json,os,struct
 from playwright.sync_api import sync_playwright,expect
@@ -12,20 +12,21 @@ with sync_playwright() as p:
  page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
  page.on('request',lambda r:requests.append(r.url))
  page.goto(BASE);page.wait_for_load_state('networkidle')
- assert page.title()=='CAT'
- expect(page.locator('h1')).to_have_text('CAT')
+ expect(page.locator('footer')).to_contain_text('CAT２ 開発版')
+ assert page.title()=='CAT２'
+ expect(page.locator('h1')).to_have_text('CAT２')
  assert 'Calculation Assistant Tool' in page.locator('.brand').inner_text()
  expect(page.locator('#app-version')).to_have_text('v1.9.0')
- assert page.locator('meta[name="application-name"]').get_attribute('content')=='CAT'
- assert page.locator('meta[name="apple-mobile-web-app-title"]').get_attribute('content')=='CAT'
+ assert page.locator('meta[name="application-name"]').get_attribute('content')=='CAT２'
+ assert page.locator('meta[name="apple-mobile-web-app-title"]').get_attribute('content')=='CAT２'
  assert 'NekoAssist' not in page.locator('body').inner_text()
- # Browser parses the manifest under the project path (e.g. /cat2/), as it does on GitHub Pages.
+ # Browser parses the manifest under the project path (e.g. /CAT2/), as it does on GitHub Pages.
  session=ctx.new_cdp_session(page)
  result=session.send('Page.getAppManifest')
  assert not result.get('errors'),result
  manifest=json.loads(result['data'])
- assert manifest['name']==manifest['short_name']=='CAT'
- assert result['url']==BASE+'manifest.webmanifest?v=1'
+ assert manifest['name']==manifest['short_name']=='CAT２'
+ assert result['url']==BASE+'manifest.webmanifest?v=2'
  from urllib.parse import urljoin
  for key in ['id','start_url','scope']:assert urljoin(result['url'],manifest[key])==BASE
  assert manifest['display']=='standalone'
@@ -47,7 +48,7 @@ with sync_playwright() as p:
   assert page.locator('.app-fullname').is_visible()
   assert page.locator('#app-version').is_visible()
   if width in [1440,390]:
-   page.locator('.page-heading').screenshot(path=str(ART/f'cat-heading-{width}.png'))
+   page.locator('.masthead').screenshot(path=str(ART/f'cat-heading-{width}.png'))
    page.locator('footer').screenshot(path=str(ART/f'cat-version-{width}.png'))
  # No remote requests or input storage are introduced by metadata/assets.
  for id,value in [('parts','850000'),('workers','6'),('shipping','20000')]:page.locator('#'+id).fill(value)
@@ -72,5 +73,5 @@ with sync_playwright() as p:
  installability=session.send('Page.getInstallabilityErrors')
  (ART/'cat-installability.json').write_text(json.dumps(installability,ensure_ascii=False))
  assert not any('icon' in item['errorId'] for item in installability.get('installabilityErrors',[])),installability
- print(f'PASS: CATタブ/画面名・正式名称・更新番号・manifestと猫アイコン・相対パス({BASE})・PC/スマホ幅・旧メモ復元・コピー/PNG・通信/保存なし')
+ print(f'PASS: CAT２タブ/画面名・正式名称・更新番号・manifestと猫アイコン・相対パス({BASE})・PC/スマホ幅・旧メモ復元・コピー/PNG・通信/保存なし')
  b.close()

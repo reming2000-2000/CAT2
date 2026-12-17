@@ -465,7 +465,9 @@ function update(){
  }
  const prices=result.work.lines.map(day=>E.workModes[day.id]+' '+E.yen(day.price)+'／人');
  if(p.workMode==='mixed')prices.push('合計 '+E.format(result.work.workers)+'人');
- $('work-mode-guide').textContent=prices.join('　');
+ $('work-mode-guide').replaceChildren(...prices.map(text=>{
+  const part=document.createElement('span');part.textContent=text;return part;
+ }));
  if(!overheadManual&&!rateLinks.overhead)$('adopt-overhead').value=overheadRounded?E.format(result.overhead):'';
  const currentBasis=result.subtotal.toString()+':'+p.overheadRate.toString();
  if(overheadManual&&!invalid&&overheadFixedBasis===null)overheadFixedBasis=currentBasis;
@@ -583,7 +585,8 @@ function markSettingManual(id){
  if(partsRateIds.includes(id))partsRateModes[id]='manual';
 }
 $('estimate-form').addEventListener('input',event=>{
- if(event.target.hasAttribute('data-recalc-item'))return;
+ // The mode controller commits edits only after validation and confirmation.
+ if(event.target.name==='work-mode'||event.target.hasAttribute('data-recalc-item'))return;
  finishItemDrag(true,false);clearAdoptionUndo();
  const settingLink=linkedRateItems[event.target.id];
  if(rateLinks[settingLink])pendingLinkedRates.add(settingLink);
@@ -779,7 +782,7 @@ function canvasSummary(out,time){
  const blocks=out.sections.map(([title,lines])=>({title,lines:lines.flatMap(t=>wrap(t,width-2*margin-32))}));
  const height=300+blocks.reduce((h,b)=>h+92+b.lines.length*lineHeight,0)+70;
  canvas.width=width*scale;canvas.height=height*scale;ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
- ctx.fillStyle='#245b86';ctx.fillRect(0,0,width,12);ctx.font='bold 15px system-ui, sans-serif';ctx.fillText('CAT / 計算結果',margin,60);
+ ctx.fillStyle='#245b86';ctx.fillRect(0,0,width,12);ctx.font='bold 15px system-ui, sans-serif';ctx.fillText('CAT２ / 計算結果',margin,60);
  ctx.fillStyle='#263a4d';ctx.font='bold 34px system-ui, sans-serif';ctx.fillText('見積計算結果の確認シート',margin,113);ctx.font='20px system-ui, sans-serif';ctx.fillStyle='#61778b';ctx.fillText('出力日時：'+time.display,margin,152);
  ctx.fillStyle='#eaf3fa';ctx.fillRect(margin,181,width-2*margin,86);ctx.fillStyle='#204c6d';ctx.font='bold 25px system-ui, sans-serif';const total='見積金額（税別） '+E.yen(state.total);let fontSize=25;while(ctx.measureText(total).width>width-2*margin-40){ctx.font=`bold ${--fontSize}px system-ui, sans-serif`;}ctx.fillText(total,margin+20,234);
  let y=300;
@@ -798,7 +801,7 @@ window.addEventListener('pageshow',()=>{resetWorkflow();resetCustomItems();setIn
 update();
 window.CompanyImportUI.init({
  context:()=>{
-  const values={};for(const [id,, ,kind] of settings){const parsed=E.parse($(id).value,kind);if(parsed.error)throw Error('CATの標準設定を確認してください');values[id]=state.p[id];}
+  const values={};for(const [id,, ,kind] of settings){const parsed=E.parse($(id).value,kind);if(parsed.error)throw Error('CAT２の標準設定を確認してください');values[id]=state.p[id];}
   return {workMode:state.work.mode,settings:values,autoRates:Object.fromEntries(partsRateIds.map(id=>[id,partsRateModes[id]==='auto']))};
  },
  hasInput:()=>invalid||overheadRounded||customItems.length>0||Object.keys(settingSources).length>0||

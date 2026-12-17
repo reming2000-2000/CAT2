@@ -4,6 +4,7 @@ window.createWorkModes = function(currentWork,onEdit) {
   const E=window.Estimate;
   const get=id=>document.getElementById(id);
   const modes=get('work-modes'),grid=get('basic-fields');
+  const status=get('work-mode-status');
   const radios=Object.fromEntries([...modes.querySelectorAll('input')].map(input=>[input.value,input]));
   const days=E.workDays.map(day=>({...day,input:get(day.count),box:get(day.count).closest('.basic-grid > div')}));
   const shipping=get('shipping').closest('.basic-grid > div');
@@ -11,7 +12,8 @@ window.createWorkModes = function(currentWork,onEdit) {
   // Loading an estimate selects the layout directly, without converting any numbers.
   function select(mode) {
     radios[mode].checked=true;
-    modes.dataset.mode=grid.dataset.mode=mode;
+    modes.dataset.mode=grid.dataset.mode=status.dataset.mode=mode;
+    status.textContent=E.workModes[mode];
     for(const {id,input,box} of days){
       if(mode==='mixed'||mode===id)shipping.before(box);
       else{

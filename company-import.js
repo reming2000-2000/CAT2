@@ -27,7 +27,7 @@
    if(value!==null&&value<0n)return {target:'discount',status:'auto',reason:'値引として比較のみ'};
    return {target:'',candidate:'discount',status:'review',reason:'値引の符号・扱いを確認してください'};
   }
-  if(value!==null&&value<0n)return {target:'',status:'review',reason:'負額はCAT費目に入力できません。値引または対象外を選択'};
+  if(value!==null&&value<0n)return {target:'',status:'review',reason:'負額はCAT２費目に入力できません。値引または対象外を選択'};
   if(/FREE部品/i.test(c)||c==='部品')return {target:'parts',status:'auto',reason:'部品区分'};
   if(/工事機材費/.test(n)&&!found.includes('materials')){
    if(found.length)return {target:'',status:'review',reason:'工事機材費と別の費目のキーワードが混在しています'};
@@ -293,7 +293,7 @@
    bases.push(hasSaleEvidence?(saleEvidence.at(-1)??evidence[0]).basis:evidence.at(-1).basis+' → '+E.format(evidence[0].value)+'人工');
   }
   const raw=E.format(sum).replaceAll(',',''),check=E.parse(raw,'decimal');
-  if(check.error)return manual('作業人員がCATの入力範囲外です。');
+  if(check.error)return manual('作業人員がCAT２の入力範囲外です。');
   if(mode==='mixed'){
    if(unclear)return manual('合計'+E.format(sum)+'人工。平日・休日の人員をそれぞれ入力してください。');
    return {needed:true,mode,value:raw,weekday:E.format(weekday),holiday:E.format(sum-weekday),
@@ -328,7 +328,7 @@
    }
   }
   if(extras.length>100)errors.push('追加項目は100項目までです');
-  for(const [id,total] of Object.entries(totals))if(total>1000000000000n*E.SCALE)errors.push(new Map(E.items).get(id)+'の合計がCATの入力上限を超えています');
+  for(const [id,total] of Object.entries(totals))if(total>1000000000000n*E.SCALE)errors.push(new Map(E.items).get(id)+'の合計がCAT２の入力上限を超えています');
   const hint=workersHint(document,selections,options.workMode);
   const p={...Object.fromEntries(Object.entries(E.defaults).map(([id,n])=>[id,E.decimal(n)])),...options.settings,
    workMode:hint.mode,parts:totals.parts,workers:0n,weekdayWorkers:0n,shipping:0n};
@@ -349,11 +349,11 @@
   const adopted={...totals,parts:null},memos=Object.fromEntries([...E.items,...extras.map(item=>[item.id,item.label])].map(([id])=>[id,'']));
   for(const item of extras)adopted[item.id]=item.amount;
   const result=E.calculate(p,adopted,'manual',extras),afterDiscount=result.total+discount;
-  if(afterDiscount<0n)warnings.push('値引がCAT計算総額を超えています');
+  if(afterDiscount<0n)warnings.push('値引がCAT２計算総額を超えています');
   if(excluded.length)warnings.push(excluded.length+'項目を取込対象外にしています。元明細合計には、読取できた対象外金額も含みます。');
   if(!sourceValid)warnings.push('読取できない金額があるため、元データ全体の合計は確認できません。');
-  if(result.welfare!==sourceWelfare)warnings.push('法定福利費の差額：'+E.signed(result.welfare-sourceWelfare)+'。CATは対象作業費から自動計算します。');
-  if(discount!==0n)warnings.push('値引は比較にのみ使用します。CAT本体の合計・コピー・PNGには反映しません。');
+  if(result.welfare!==sourceWelfare)warnings.push('法定福利費の差額：'+E.signed(result.welfare-sourceWelfare)+'。CAT２は対象作業費から自動計算します。');
+  if(discount!==0n)warnings.push('値引は比較にのみ使用します。CAT２本体の合計・コピー・PNGには反映しません。');
   for(const summary of document.summaries){
    const prior=document.items.filter(item=>item.line<summary.line);
    const expected=prior.some(item=>item.amount===null)?null:prior.reduce((sum,item)=>sum+(selected(item,selections).target==='discount'?-(item.amount<0n?-item.amount:item.amount):item.amount),0n);

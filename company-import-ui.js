@@ -42,7 +42,7 @@
    const ratio=parts>0n&&ratioItems.has(row.id)?'部品代比 '+E.ratio(row.booked,parts,2,false):null;
    addAmount(list,row.label,row.booked,{ratio,key:row.id});
   }
-  if(assigned.has('welfare')||plan.result.welfare!==0n)addAmount(list,'法定福利費（CAT）',plan.result.welfare,{key:'welfare'});
+  if(assigned.has('welfare')||plan.result.welfare!==0n)addAmount(list,'法定福利費（CAT２）',plan.result.welfare,{key:'welfare'});
   list.hidden=!list.childElementCount;
  }
  function showBalance(plan){
@@ -52,7 +52,7 @@
   box.replaceChildren(line('h3',receipt?'取込時の金額比較':'金額比較'));box.hidden=false;
   const list=document.createElement('dl');list.className='company-comparison';
   addAmount(list,plan.reportedTotal===null?'元データの最終金額（明細から算出）':'元データの最終金額',plan.sourceFinal,{key:'source-final'});
-  addAmount(list,plan.discount===0n?'CATの比較用金額':'CATの比較用金額（値引後）',plan.afterDiscount,{key:'cat-final'});
+  addAmount(list,plan.discount===0n?'CAT２の比較用金額':'CAT２の比較用金額（値引後）',plan.afterDiscount,{key:'cat-final'});
   addAmount(list,'差額',plan.difference,{signed:true,key:'difference'});
   list.dataset.difference=plan.difference===null?'unknown':plan.difference===0n?'equal':'different';
   box.append(list);
@@ -69,11 +69,11 @@
   const metrics=document.createElement('dl');
   for(const entry of plan.summaries)addAmount(metrics,'元データの'+entry.name,entry.amount);
   if(plan.reportedTotal!==null)addAmount(metrics,'元データの明細合計',plan.sourceTotal);
-  addAmount(metrics,'CAT計算総額（値引前）',plan.result.total,{key:'cat-before'});
+  addAmount(metrics,'CAT２計算総額（値引前）',plan.result.total,{key:'cat-before'});
   if(plan.discount!==0n)addAmount(metrics,'値引（比較のみ）',plan.discount,{signed:true,key:'discount'});
   if(plan.sourceWelfare!==0n||plan.result.welfare!==0n){
    addAmount(metrics,'元データの法定福利費',plan.sourceWelfare);
-   addAmount(metrics,'CATの法定福利費',plan.result.welfare);
+   addAmount(metrics,'CAT２の法定福利費',plan.result.welfare);
    addAmount(metrics,'法定福利費の差額',plan.result.welfare-plan.sourceWelfare,{signed:true,key:'welfare-diff'});
   }
   details.append(metrics);
@@ -260,10 +260,10 @@
    try{
     const plan=makePlan();
     if(plan.errors.length){refresh();return;}
-    if(adapter.hasInput()&&!root.confirm('現在のCAT入力を、取り込んだ見積で置き換えますか？'))return;
+    if(adapter.hasInput()&&!root.confirm('現在のCAT２入力を、取り込んだ見積で置き換えますか？'))return;
     adapter.apply(plan.data);
     receipt=true;showBalance(plan);
-    $('company-notice').textContent='CATに反映しました。';$('company-notice').focus();
+    $('company-notice').textContent='CAT２に反映しました。';$('company-notice').focus();
    }catch(error){$('company-error').textContent=error.message;}
   });
  }
