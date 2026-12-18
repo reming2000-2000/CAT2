@@ -145,7 +145,7 @@ function itemEditorMarkup(id,custom){
  return `<div class="row-editor" id="editor-${id}" hidden><div class="row-order-controls"><button type="button" class="item-move-handle" data-drag-item="${id}" aria-label="行をドラッグして移動">⠿</button><button type="button" class="item-move-button" data-move-item="${id}" data-direction="-1" aria-label="上へ移動">↑</button><button type="button" class="item-move-button" data-move-item="${id}" data-direction="1" aria-label="下へ移動">↓</button></div><div class="row-classification">${custom?`<label for="tag-${id}">費目タグ</label><select id="tag-${id}" data-extra-tag="${id}" aria-describedby="item-tag-help tag-${id}-error">${options}</select><span id="tag-${id}-error" class="input-error"></span>`:`<span class="fixed-category" id="category-${id}"></span>`}</div></div>`;
 }
 function renderItemEditors(){
- $('edit-items').textContent=editingItems?'編集を終える':'タグ・順番を編集';$('edit-items').setAttribute('aria-expanded',String(editingItems));
+ $('edit-items-label').textContent=editingItems?'編集を終える':'タグ・順番を編集';$('edit-items').setAttribute('aria-expanded',String(editingItems));
  $('item-edit-help').hidden=!editingItems;
  for(const row of state.rows){
   $('editor-'+row.id).hidden=!editingItems;

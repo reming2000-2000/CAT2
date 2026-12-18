@@ -9,8 +9,8 @@
 <meta name="application-name" content="CAT２">
 <meta name="apple-mobile-web-app-title" content="CAT２">
 <meta name="theme-color" content="#245b86">
-<title>CAT２</title><link rel="stylesheet" href="styles.css?v=30"><script src="calc.js?v=20" defer></script><script src="portable.js?v=7" defer></script><script src="company-import.js?v=7" defer></script><script src="company-import-ui.js?v=5" defer></script>
-<script src="work-modes.js?v=2" defer></script><script src="app.js?v=33" defer></script>
+<title>CAT２</title><link rel="stylesheet" href="styles.css?v=31"><script src="calc.js?v=20" defer></script><script src="portable.js?v=7" defer></script><script src="company-import.js?v=7" defer></script><script src="company-import-ui.js?v=5" defer></script>
+<script src="work-modes.js?v=2" defer></script><script src="app.js?v=34" defer></script>
 <link rel="stylesheet" href="cat.css?v=2"><script src="cat.js?v=3" defer></script>
 </head>
 <body>
@@ -31,10 +31,10 @@
   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg>
   <span>入力内容は保存・送信されません。再読み込みで消去されます。<span class="privacy-export">残す場合は画像保存またはテキストコピーをご利用ください。</span></span>
  </p>
- <button id="reset" type="button" class="button secondary">すべてリセット</button>
+ <button id="reset" type="button" class="button secondary tool"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>すべてリセット</button>
 </div>
-<div class="panel-pair import-panels">
-<details id="import-panel" class="panel import-panel"><summary>簡易版から計算条件を読み込む</summary>
+<div class="tool-group import-panels">
+<details id="import-panel" class="import-panel"><summary class="tool"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6m-6 4h4"/></svg>簡易メモを読み込む</summary>
  <p class="field-guide">以前コピーした簡易版を貼り付け、内容を確認して反映します。現在の入力は置き換わります。</p>
  <label class="input-label" for="import-text">CAT２の簡易シート</label><textarea id="import-text" rows="6" maxlength="50000" placeholder="簡易コピー全文を貼り付け（以前の簡易シートも対応）" autocomplete="off" spellcheck="false"></textarea>
  <label class="import-option"><input id="import-proportional" type="checkbox" aria-describedby="import-mode-guide" checked> 補正した経費を、採用時の割合で連動させる</label>
@@ -43,8 +43,8 @@
  <button id="check-import" type="button" class="button secondary">内容を確認</button><p id="import-error" class="input-error" role="status"></p>
  <div id="import-preview" hidden><pre id="import-summary"></pre><button id="apply-import" type="button" class="button primary">この条件を反映</button></div><p id="import-notice" class="notice" role="status"></p>
 </details>
-<details id="company-panel" class="panel import-panel company-panel">
- <summary>社内見積データを読み込む</summary>
+<details id="company-panel" class="import-panel company-panel">
+ <summary class="tool"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h8l5 5v13H6v-4M14 3v5h5M2 13h11m-4-4 4 4-4 4"/></svg>社内見積データを読み込む</summary>
  <div class="company-input-heading"><label class="input-label" for="company-text">コピーした明細</label><button id="company-clear" type="button" class="text-button">消去</button></div>
  <textarea id="company-text" rows="3" autocomplete="off" spellcheck="false" placeholder="社内システムでコピーした明細を貼り付け"></textarea>
  <p id="company-error" class="input-error" role="status"></p>
@@ -107,11 +107,16 @@
   <p id="work-mode-guide"></p>
  </div>
 </div>
-<div id="basic-fields" class="basic-grid"></div><p class="field-guide">Enter／次へで入力欄を移動できます。作業人員は1.5人などの小数も入力できます。交通費と参考原価には合計人員を使います。</p></section>
-<div class="panel-pair estimate-tools">
-<details class="settings panel"><summary>標準設定 <span>掛率・単価を調整</span></summary><div id="setting-fields" class="settings-grid"></div><div class="parts-rate-toolbar"><p>消耗資材費率・撤去品引取費率は部品代に連動します。手入力した率は保持します。簡易版は保存した掛率の状態を引き継ぎます。</p><button id="reset-parts-rates" type="button" class="button secondary" hidden>2項目を部品代に連動させる</button></div><details id="cost-help" class="inline-help"><summary>参考原価の計算方法・入力できる桁数</summary><p>交換作業費の参考原価は合計作業人員×36,000円。法定福利費の参考原価は計上額×0.66。消耗資材費・撤去品引取費・養生・安全対策費・諸経費は見積計上額×62％（利益率38％）です。</p><p>法定福利費とすべての参考原価は1円未満切り捨て。参考原価は確認用で、合計へ加算しません。交換作業費が参考原価を下回ると注意を表示しますが、計算・コピー・出力は続けられます。</p><p>金額は小数2桁、作業人員・率は小数3桁まで入力できます。</p></details></details>
-<details id="reference-rules" class="panel reference-rules">
- <summary>見積計算の参考値 <span>掛率・交通費などの目安</span></summary>
+<div id="basic-fields" class="basic-grid"></div>
+<div class="tool-group basic-tools">
+<p class="field-guide">Enter／次へで入力欄を移動できます。作業人員は1.5人などの小数も入力できます。交通費と参考原価には合計人員を使います。</p>
+<details class="settings">
+ <summary class="tool"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>標準設定</summary>
+ <p class="tool-caption">掛率・単価を調整</p>
+ <div id="setting-fields" class="settings-grid"></div><div class="parts-rate-toolbar"><p>消耗資材費率・撤去品引取費率は部品代に連動します。手入力した率は保持します。簡易版は保存した掛率の状態を引き継ぎます。</p><button id="reset-parts-rates" type="button" class="button secondary" hidden>2項目を部品代に連動させる</button></div><details id="cost-help" class="inline-help"><summary>参考原価の計算方法・入力できる桁数</summary><p>交換作業費の参考原価は合計作業人員×36,000円。法定福利費の参考原価は計上額×0.66。消耗資材費・撤去品引取費・養生・安全対策費・諸経費は見積計上額×62％（利益率38％）です。</p><p>法定福利費とすべての参考原価は1円未満切り捨て。参考原価は確認用で、合計へ加算しません。交換作業費が参考原価を下回ると注意を表示しますが、計算・コピー・出力は続けられます。</p><p>金額は小数2桁、作業人員・率は小数3桁まで入力できます。</p></details></details>
+<details id="reference-rules" class="reference-rules">
+ <summary class="tool"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>見積計算の参考値</summary>
+ <p class="tool-caption">掛率・交通費などの目安</p>
  <p class="reference-intro">見積検討用の参考値です。実際の工事内容に応じて、標準設定・採用額を調整してください。CAT２の計算方法・端数処理を基準に使用します。</p>
  <h3>部品価格に応じた基本掛率</h3>
  <p>基本入力の部品代に合わせて、次の2項目の標準設定が自動で切り替わります。</p>
@@ -180,6 +185,8 @@
  </details>
 </details>
 
+</div>
+</section>
 <details id="company-recalc" class="panel company-recalc" hidden>
  <summary>固定額を標準計算に戻す</summary>
  <fieldset class="recalc-fieldset">
@@ -198,12 +205,25 @@
   <button id="company-recalc-cancel" class="text-button" type="button" hidden>キャンセル</button>
  </div>
 </details>
-<div class="rounding-toolbar"><div><button id="round-standard" type="button" class="button secondary">標準額の端数を整えて採用</button><p>空欄と端数調整済みの項目が対象。手動固定・引継連動・部品代は保持します。100万円以上は1,000円単位、それ未満は100円単位で切り捨て。諸経費の手動固定・復元した連動も維持します。</p><button id="undo-round" type="button" class="text-button" hidden>調整前に戻す</button><small id="undo-round-help" hidden>次の編集まで取り消せます。</small></div><div class="rounding-feedback"><p id="round-notice" role="status"></p><details id="round-held" class="inline-help" hidden><summary>端数調整の対象外だった費目</summary><ul id="round-held-items"></ul></details></div></div>
+<section class="panel breakdown" aria-labelledby="breakdown-title">
+<div class="section-heading">
+ <div class="breakdown-heading">
+  <h2 id="breakdown-title"><span class="step">02</span>見積内訳</h2>
+  <span class="tag">自動再計算</span>
+  <p class="muted small">採用額は変更する費目だけ入力。空欄なら標準額を使用します。</p>
+ </div>
+ <button id="round-standard" type="button" class="button secondary tool" aria-describedby="round-scope"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20H5zM8 6h8v3H8zM9 13h.1m3 0h.1m3 0h.1M9 17h.1m3 0h.1m3 0h.1"/></svg>標準額の端数を整えて採用</button>
 </div>
-<section class="panel breakdown" aria-labelledby="breakdown-title"><div class="section-heading"><div><h2 id="breakdown-title"><span class="step">02</span>見積内訳</h2><p class="muted small">採用額は変更する費目だけ入力。空欄なら標準額を使用します。</p></div><span class="tag">自動再計算</span></div><div id="validation-banner" class="validation-banner" role="status" hidden>入力内容を確認してください。修正するまで結果の出力はできません。</div>
+<div id="validation-banner" class="validation-banner" role="status" hidden>入力内容を確認してください。修正するまで結果の出力はできません。</div>
 <div class="breakdown-tools">
-<details id="amount-help" class="inline-help amount-help"><summary>金額の見方・コピーの使い方</summary><dl class="amount-definitions"><div><dt>標準額</dt><dd>現在の入力条件と標準設定から算出した金額。</dd></div><div><dt>採用額</dt><dd>見積に使いたい金額。空欄なら標準額を使用します。</dd></div><div><dt>見積計上額</dt><dd>実際に見積総額へ加算される金額。</dd></div></dl><p>「固定中」や「手動固定」の費目は採用額を保持します。「端数調整済み」の費目は、端数調整をもう一度実行すると現在の標準額から調整します。諸経費の連動状態は費目名の下に表示します。</p><p>金額・算定根拠・参考原価の横にあるコピーアイコンで、それぞれ転記できます。✓ はコピー成功の目印です。貼り付け完了を示すものではありません。</p><p>部品代比や補正理由は各行の「詳細・メモ」から確認できます。参考原価は確認用で、見積総額には加算しません。</p></details><div class="item-edit-toolbar"><button id="edit-items" type="button" class="text-button" aria-expanded="false" aria-controls="cost-rows">タグ・順番を編集</button><div id="item-edit-help" hidden><p id="item-tag-help">先頭・各費目の間・末尾の「ここに追加」で挿入できます。⠿のドラッグまたは↑↓で移動できます。「交換作業費」は法定福利費の対象に加算します。他のタグは分類用で、追加行の金額は手入力のままです。小計・法定福利費・合計は集計欄に表示します。</p><p id="item-order-status" role="status" aria-live="polite"></p></div></div>
+<details id="amount-help" class="inline-help amount-help"><summary class="tool"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2.3c-1.3 1-2 1.3-2 2.7m0 3h.01"/></svg>金額の見方・コピーの使い方</summary><dl class="amount-definitions"><div><dt>標準額</dt><dd>現在の入力条件と標準設定から算出した金額。</dd></div><div><dt>採用額</dt><dd>見積に使いたい金額。空欄なら標準額を使用します。</dd></div><div><dt>見積計上額</dt><dd>実際に見積総額へ加算される金額。</dd></div></dl><p>「固定中」や「手動固定」の費目は採用額を保持します。「端数調整済み」の費目は、端数調整をもう一度実行すると現在の標準額から調整します。諸経費の連動状態は費目名の下に表示します。</p><p>金額・算定根拠・参考原価の横にあるコピーアイコンで、それぞれ転記できます。✓ はコピー成功の目印です。貼り付け完了を示すものではありません。</p><p>部品代比や補正理由は各行の「詳細・メモ」から確認できます。参考原価は確認用で、見積総額には加算しません。</p></details>
+<div class="item-edit-toolbar"><button id="edit-items" type="button" class="tool" aria-expanded="false" aria-controls="cost-rows"><svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h10M3 12h8M3 18h6m9-14v16m-3-3 3 3 3-3M15 7l3-3 3 3"/></svg><span id="edit-items-label">タグ・順番を編集</span></button><div id="item-edit-help" hidden><p id="item-tag-help">先頭・各費目の間・末尾の「ここに追加」で挿入できます。⠿のドラッグまたは↑↓で移動できます。「交換作業費」は法定福利費の対象に加算します。他のタグは分類用で、追加行の金額は手入力のままです。小計・法定福利費・合計は集計欄に表示します。</p><p id="item-order-status" role="status" aria-live="polite"></p></div></div>
+<details class="round-help">
+ <summary id="round-scope">空欄・端数調整済みが対象（固定額は保持）</summary>
+ <p>空欄と端数調整済みの項目が対象。手動固定・引継連動・部品代は保持します。100万円以上は1,000円単位、それ未満は100円単位で切り捨て。諸経費の手動固定・復元した連動も維持します。</p>
+</details>
 </div>
+<div class="rounding-feedback"><div><button id="undo-round" type="button" class="text-button" hidden>調整前に戻す</button><small id="undo-round-help" hidden>次の編集まで取り消せます。</small></div><div><p id="round-notice" role="status"></p><details id="round-held" class="inline-help" hidden><summary>端数調整の対象外だった費目</summary><ul id="round-held-items"></ul></details></div></div>
 <div class="table-head" aria-hidden="true"><span>見積項目 / 算定根拠</span><span>標準額</span><span>採用額（円）</span><span>見積計上額</span></div><div id="cost-rows"></div><div class="totals-list"><div><span>小計<small>諸経費・法定福利費を除く</small></span><strong id="subtotal"></strong></div><div class="welfare-row"><span><span class="cost-heading" id="welfare-heading">法定福利費</span><small id="welfare-basis"></small></span><div class="welfare-amounts"><div class="amount-inline"><strong id="welfare"></strong><button id="copy-amount-welfare" type="button" class="row-copy-button" data-copy="amount" data-item="welfare" aria-label="法定福利費の見積計上額をコピー"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"></path></svg></button></div><div id="cost-info-welfare" class="expense-cost-line"><span>参考原価</span><span id="welfare-cost"></span><button id="copy-cost-welfare" type="button" class="row-copy-button" data-copy="cost" data-item="welfare" aria-label="法定福利費の参考原価をコピー"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"></path></svg></button></div></div></div><div id="row-copy-feedback-welfare" class="row-copy-feedback welfare-feedback" role="status" hidden></div></div></section>
 </form>
 <section class="result-panel" aria-labelledby="result-title"><div><p class="eyebrow">CURRENT ESTIMATE</p><h2 id="result-title">見積金額 <span>税別</span></h2><div class="main-total" id="grand-total" aria-live="polite"></div></div><div class="comparison"><div><span>標準見積総額</span><strong id="standard-total"></strong></div><div><span>現在の採用見積総額</span><strong id="current-total"></strong></div><details id="adjustment-breakdown" class="adjustment-breakdown"><summary><span>総補正額 <span class="breakdown-chevron" aria-hidden="true">▾</span></span><strong id="total-diff"></strong></summary><dl><div><dt>費目の補正</dt><dd id="correction-direct"></dd></div><div><dt>諸経費の増減</dt><dd id="correction-overhead"></dd></div><div><dt>法定福利費の増減</dt><dd id="correction-welfare"></dd></div><div class="adjustment-sum"><dt>合計</dt><dd id="correction-total"></dd></div></dl></details><div><span>標準見積に対する増減率</span><strong id="total-rate"></strong></div></div></section>

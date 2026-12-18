@@ -32,6 +32,8 @@ with sync_playwright() as pw:
         assert find('#work-modes').bounding_box()['y'] < fields[0].bounding_box()['y']
         panels = [find('#' + key + '-panel').bounding_box() for key in ('import', 'company')]
         if width > 760:
+            assert all(panel['width'] < find('.basic-panel').bounding_box()['width'] / 2 for panel in panels)
+            assert find('#row-labor').evaluate('el => getComputedStyle(el).minHeight') == '84px'
             assert panels[0]['y'] == panels[1]['y']
             assert panels[0]['x'] + panels[0]['width'] < panels[1]['x']
             assert find('#breakdown-title').bounding_box()['y'] < height
@@ -46,7 +48,7 @@ with sync_playwright() as pw:
             assert panels[0]['y'] + panels[0]['height'] < panels[1]['y']
         # Hit testing catches overlapping controls even when the page width is correct.
         assert page.evaluate("""() => [...document.querySelectorAll(
-          '#reset, #work-modes input, #basic-fields input, .import-panel > summary'
+          '#reset, #work-modes input, #basic-fields input, .tool-group summary.tool, #round-standard, #edit-items'
         )].every(el => {
           const r = el.getBoundingClientRect();
           const x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -79,6 +81,29 @@ with sync_playwright() as pw:
                 expect(find('#save-image')).to_be_enabled()
             for w, h in DESKTOP + ZOOMED + MOBILE:
                 check_layout(w, h, mode)
+
+    # Secondary controls remain keyboard accessible and retain edits across folds.
+    for width in (1366, 390, 320):
+        page.set_viewport_size({'width': width, 'height': 768})
+        page.reload()
+        for panel, content in [('.basic-panel .settings', '#materialsRate'),
+                               ('.basic-panel #reference-rules', '.reference-intro'),
+                               ('.breakdown .round-help', '.round-help p')]:
+            toggle = find(panel + ' > summary')
+            toggle.press('Enter')
+            expect(find(content)).to_be_visible()
+            assert find(panel).evaluate('el => el.clientWidth >= el.parentElement.clientWidth - 2')
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            if content == '#materialsRate':
+                find(content).fill('9')
+            toggle.press('Space')
+            expect(find(content)).to_be_hidden()
+        find('.settings > summary').press('Enter')
+        expect(find('#materialsRate')).to_have_value('9')
+        for expanded in ('true', 'false'):
+            find('#edit-items').press('Enter')
+            expect(find('#edit-items')).to_have_attribute('aria-expanded', expanded)
+            expect(find('#edit-items .tool-icon')).to_be_visible()
 
     # Open either panel or both without destroying input or the reviewed result.
     for width in (1366, 390):
